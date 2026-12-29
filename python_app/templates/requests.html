@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Raise New Material Request</div>
+  </div>
+  <form method="post" action="{{ url_for('add_request') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Material Name</label>
+        <input type="text" name="material_name" class="form-control" required placeholder="e.g. Screw Bit PH1">
+      </div>
+      <div class="form-group">
+        <label>Store Part Code (Optional)</label>
+        <select name="part_code" class="form-control">
+          <option value="">-- Select if in Stock Master --</option>
+          {% for inv in inventory_items %}
+          <option value="{{ inv.part_code }}">{{ inv.part_code }} - {{ inv.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" name="requested_qty" min="1" value="1" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select name="priority" class="form-control">
+          {% for p in priorities %}
+          <option value="{{ p }}">{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Shed</label>
+        <input type="text" name="shed" class="form-control" required placeholder="e.g. Shed 3">
+      </div>
+      <div class="form-group">
+        <label>Production Line</label>
+        <input type="text" name="production_line" class="form-control" required placeholder="e.g. Line 5">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Reason / Remarks</label>
+      <input type="text" name="reason" class="form-control" placeholder="Why this material is needed">
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">All Material Requests ({{ rows|length }})</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Material</th>
+          <th>Qty</th>
+          <th>Priority</th>
+          <th>Shed / Line</th>
+          <th>Requested By</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.req_code }}</strong></td>
+          <td>
+            {% set inv = inventory_map.get((r.part_code or '').strip().lower()) %}
+            <div>
+              <button
+                type="button"
+                class="material-link"
+                onclick="openRequestMaterialModal(this)"
+                data-code="{{ r.part_code or '-' }}"
+                data-name="{{ r.material_name }}"
+                data-category="{{ inv.category if inv else '-' }}"
+                data-rack="{{ inv.rack_location if inv else '-' }}"
+                data-stock="{{ (inv.current_stock ~ ' ' ~ inv.unit) if inv else '-' }}"
+                data-image="{% if inv and inv.image_filename %}{{ url_for('static', filename='uploads/' + inv.image_filename) }}{% endif %}"
+                title="Click to view material image"
+              >
+                {% if inv and inv.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' + inv.image_filename) }}" alt="{{ r.material_name }}" class="material-thumb">
+                {% endif %}
+                <strong>{{ r.material_name }}</strong>
+              </button>
+            </div>
+            {% if r.part_code %}<div class="muted">{{ r.part_code }}</div>{% endif %}
+            {% if r.reason %}<div class="muted">{{ r.reason }}</div>{% endif %}
+          </td>
+          <td>{{ r.requested_qty }}</td>
+          <td class="{% if r.priority == 'Critical' %}text-danger{% endif %}">{{ r.priority }}</td>
+          <td>{{ r.shed }} · {{ r.production_line }}</td>
+          <td>
+            <div>{{ r.requester_name }}</div>
+            <div class="muted">{{ r.created_at }}</div>
+          </td>
+          <td class="{% if r.status == 'Issued' %}text-ok{% elif r.status == 'Rejected' %}text-danger{% else %}text-warn{% endif %}">
+            {{ r.status }}
+          </td>
+          <td>
+            {% if current_user.role in ['Super Admin', 'Store Keeper', 'Equipment Incharge', 'Engineer'] %}
+              {% if r.status == 'Pending Store Review' %}
+              <div class="btn-row">
+                <form method="post" action="{{ url_for('request_action', req_id=r.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="approve">
+                  <button type="submit" class="btn btn-primary btn-small">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('request_action', req_id=r.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="reject">
+                  <button type="submit" class="btn btn-danger btn-small">Reject</button>
+                </form>
+              </div>
+              {% elif r.status == 'Approved - Ready to Issue' %}
+              <form method="post" action="{{ url_for('request_action', req_id=r.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="issue">
+                <button type="submit" class="btn btn-success btn-small">Issue Material</button>
+              </form>
+              {% else %}
+              <span class="muted">Completed</span>
+              {% endif %}
+            {% else %}
+              <span class="muted">View only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="muted">No material requests yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Material Image Popup Modal -->
+<div id="requestMaterialModal" class="modal-overlay" onclick="if (event.target === this) closeRequestMaterialModal();">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div id="reqMatName" class="modal-title">Material</div>
+        <div id="reqMatCode" class="muted"></div>
+      </div>
+      <button type="button" class="btn btn-small" onclick="closeRequestMaterialModal()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img-wrap">
+        <img id="reqMatImg" src="" alt="Material image" style="display: none;">
+        <div id="reqNoImg" class="muted">No material image uploaded yet.</div>
+      </div>
+      <div class="modal-meta">
+        <div><span class="muted">Category:</span> <strong id="reqMatCat">-</strong></div>
+        <div><span class="muted">Stock:</span> <strong id="reqMatStock">-</strong></div>
+        <div><span class="muted">Rack:</span> <strong id="reqMatRack">-</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openRequestMaterialModal(btn) {
+  var imgUrl = btn.getAttribute('data-image');
+  document.getElementById('reqMatName').textContent = btn.getAttribute('data-name') || 'Material';
+  document.getElementById('reqMatCode').textContent = 'Code: ' + (btn.getAttribute('data-code') || '-');
+  document.getElementById('reqMatCat').textContent = btn.getAttribute('data-category') || '-';
+  document.getElementById('reqMatStock').textContent = btn.getAttribute('data-stock') || '-';
+  document.getElementById('reqMatRack').textContent = btn.getAttribute('data-rack') || '-';
+  var img = document.getElementById('reqMatImg');
+  var noImg = document.getElementById('reqNoImg');
+  if (imgUrl) {
+    img.src = imgUrl;
+    img.style.display = 'block';
+    noImg.style.display = 'none';
+  } else {
+    img.src = '';
+    img.style.display = 'none';
+    noImg.style.display = 'block';
+  }
+  document.getElementById('requestMaterialModal').classList.add('open');
+}
+function closeRequestMaterialModal() {
+  document.getElementById('requestMaterialModal').classList.remove('open');
+}
+</script>
+{% endblock %}

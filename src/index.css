@@ -1,0 +1,349 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-slate-850: #162032;
+  --font-sans: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+
+  .font-sans,
+  .font-mono {
+    font-family: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-size: inherit;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #0088cc;
+    outline-offset: 1px;
+  }
+}
+
+/* ============================================================================
+ * SIMPLE EVERYDAY LIGHT THEME (DEFAULT)
+ * Clean white cards on a soft neutral gray canvas with calm hairline borders
+ * and understated office colors for effortless daily reading and data entry.
+ * ============================================================================ */
+html.light {
+  color-scheme: light;
+  --brand-blue: #0088cc;
+  --brand-blue-dark: #006da3;
+  --brand-blue-soft: #ebf7fc;
+  --brand-gold: #f5b800;
+  --brand-red: #dc2626;
+  --brand-charcoal: #22262a;
+
+  --color-slate-950: #ffffff;
+  --color-slate-900: #f4f7fa;
+  --color-slate-850: #ffffff;
+  --color-slate-800: #e2e8f0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-600: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-400: #475569;
+  --color-slate-300: #334155;
+  --color-slate-200: #1e293b;
+  --color-slate-100: #111827;
+  --color-slate-50: #0a0f14;
+}
+
+html.light body {
+  background-color: #f4f7fa;
+  color: #1e293b;
+}
+
+html.light main {
+  background-color: #f4f7fa;
+}
+
+html.light header,
+html.light aside {
+  background-color: #ffffff;
+}
+
+html.light .bg-slate-850 {
+  background-color: #ffffff;
+}
+
+/* Keep dialogs plain white with clean borders */
+html.light .fixed.inset-0 > .bg-slate-900 {
+  background-color: #ffffff;
+}
+
+/* Plain crisp form controls */
+html.light input:not([type='checkbox']):not([type='radio']):not(.bg-transparent),
+html.light select,
+html.light textarea {
+  background-color: #ffffff;
+  color: #111827;
+  border-color: #d1d5db;
+}
+
+html.light option {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Match primary buttons to Aditya Sky Blue from the company logo */
+html.light .bg-amber-500,
+html.light .bg-amber-600,
+html.light .bg-cyan-600,
+html.light .bg-cyan-500,
+html.light .bg-blue-700 {
+  background-color: #0088cc;
+  color: #ffffff;
+}
+
+html.light .hover\:bg-amber-400:hover,
+html.light .hover\:bg-cyan-500:hover,
+html.light .hover\:bg-cyan-400:hover,
+html.light .hover\:bg-blue-800:hover {
+  background-color: #006da3;
+}
+
+/* Keep dark ink where bright accent text appears on light backgrounds */
+html.light .text-slate-950 {
+  color: #111827;
+}
+
+html.light .bg-amber-500.text-slate-950,
+html.light .bg-amber-600.text-slate-950,
+html.light .bg-cyan-500.text-slate-950,
+html.light .bg-cyan-600.text-slate-950,
+html.light .bg-amber-500 .text-slate-950,
+html.light .bg-cyan-500 .text-slate-950 {
+  color: #ffffff;
+}
+
+html.light .text-white {
+  color: #111827;
+}
+
+html.light .hover\:text-white:hover {
+  color: #111827;
+}
+
+/* Preserve white text on solid dark/colored action buttons */
+html.light .bg-blue-700.text-white,
+html.light .bg-blue-800.text-white,
+html.light .bg-blue-600.text-white,
+html.light .bg-blue-500.text-white,
+html.light .bg-emerald-600.text-white,
+html.light .bg-emerald-500.text-white,
+html.light .bg-rose-600.text-white,
+html.light .bg-rose-500.text-white,
+html.light .bg-purple-600.text-white,
+html.light .bg-purple-500.text-white,
+html.light .bg-indigo-600.text-white,
+html.light .bg-indigo-500.text-white,
+html.light .bg-amber-500.text-white,
+html.light .bg-amber-600.text-white,
+html.light .bg-cyan-600.text-white,
+html.light .bg-cyan-500.text-white,
+html.light .bg-emerald-600 .text-white,
+html.light .bg-rose-600 .text-white,
+html.light .bg-rose-500 .text-white,
+html.light .bg-blue-600 .text-white,
+html.light .bg-blue-700 .text-white,
+html.light .bg-purple-500 .text-white,
+html.light .bg-indigo-600 .text-white,
+html.light .bg-\[\#0088cc\].text-white,
+html.light .bg-\[\#006da3\].text-white,
+html.light .bg-\[\#0088cc\] .text-white,
+html.light .bg-\[\#006da3\] .text-white {
+  color: #ffffff;
+}
+
+/* High-contrast, crisp semantic text colors on light surfaces (covers -100 to -400 & opacity modifiers) */
+html.light [class*="text-amber-100"],
+html.light [class*="text-amber-200"],
+html.light [class*="text-amber-300"],
+html.light [class*="text-amber-400"],
+html.light [class*="text-yellow-200"],
+html.light [class*="text-yellow-300"] {
+  color: #92400e;
+}
+
+html.light [class*="text-emerald-100"],
+html.light [class*="text-emerald-200"],
+html.light [class*="text-emerald-300"],
+html.light [class*="text-emerald-400"],
+html.light [class*="text-green-200"],
+html.light [class*="text-green-300"],
+html.light [class*="text-green-400"] {
+  color: #14532d;
+}
+
+html.light [class*="text-cyan-100"],
+html.light [class*="text-cyan-200"],
+html.light [class*="text-cyan-300"],
+html.light [class*="text-cyan-400"],
+html.light [class*="text-sky-200"],
+html.light [class*="text-sky-300"] {
+  color: #0369a1;
+}
+
+html.light [class*="text-rose-100"],
+html.light [class*="text-rose-200"],
+html.light [class*="text-rose-300"],
+html.light [class*="text-rose-400"],
+html.light [class*="text-red-200"],
+html.light [class*="text-red-300"],
+html.light [class*="text-red-400"] {
+  color: #991b1b;
+}
+
+html.light [class*="text-indigo-100"],
+html.light [class*="text-indigo-200"],
+html.light [class*="text-indigo-300"],
+html.light [class*="text-indigo-400"] {
+  color: #006da3;
+}
+
+html.light [class*="text-purple-100"],
+html.light [class*="text-purple-200"],
+html.light [class*="text-purple-300"],
+html.light [class*="text-purple-400"] {
+  color: #6b21a8;
+}
+
+html.light [class*="text-blue-100"],
+html.light [class*="text-blue-200"],
+html.light [class*="text-blue-300"],
+html.light [class*="text-blue-400"] {
+  color: #0077b3;
+}
+
+/* Logo-matched crisp borders & tint surfaces on light mode */
+html.light .border-amber-500\/40,
+html.light .border-amber-500\/35,
+html.light .border-amber-500\/30,
+html.light .border-amber-500\/45 {
+  border-color: #d97706;
+}
+
+html.light .border-emerald-500\/40,
+html.light .border-emerald-500\/35,
+html.light .border-emerald-500\/30,
+html.light .border-emerald-500\/45 {
+  border-color: #16a34a;
+}
+
+html.light .border-rose-500\/40,
+html.light .border-rose-500\/35,
+html.light .border-rose-500\/30,
+html.light .border-rose-500\/45,
+html.light .border-rose-500\/50 {
+  border-color: #dc2626;
+}
+
+html.light .border-cyan-500\/40,
+html.light .border-cyan-500\/35,
+html.light .border-cyan-500\/30 {
+  border-color: #0284c7;
+}
+
+html.light .bg-amber-500\/15,
+html.light .bg-amber-500\/20,
+html.light .bg-amber-500\/10 {
+  background-color: #fef3c7;
+}
+
+html.light .bg-emerald-500\/15,
+html.light .bg-emerald-500\/20,
+html.light .bg-emerald-500\/10 {
+  background-color: #dcfce7;
+}
+
+html.light .bg-rose-500\/15,
+html.light .bg-rose-500\/20,
+html.light .bg-rose-500\/10,
+html.light .bg-rose-950\/50 {
+  background-color: #fee2e2;
+}
+
+html.light .bg-cyan-500\/15,
+html.light .bg-cyan-500\/20,
+html.light .bg-cyan-500\/10 {
+  background-color: #e0f2fe;
+}
+
+/* Make tables clean, spacious, and easy to scan daily */
+table {
+  border-collapse: collapse;
+}
+
+table th,
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+html.light thead {
+  background-color: #f0f6fa;
+}
+
+/* Simple flat scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

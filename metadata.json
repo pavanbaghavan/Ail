@@ -1,0 +1,6 @@
+{
+  "name": "AIL Dixon Equipment Department Management System",
+  "description": "Comprehensive industrial Equipment Department Management System for AIL Dixon Technologies, supporting CP-PLUS CCTV and IPC manufacturing operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

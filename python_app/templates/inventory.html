@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Inventory Dashboard -->
+<div class="two-col-equal">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Most Consumed Materials</div></div>
+    <table>
+      <thead><tr><th>Part Code</th><th>Material</th><th class="text-right">Total Used</th></tr></thead>
+      <tbody>
+        {% for row in most_consumed %}
+        <tr>
+          <td>{{ row.part_code }}</td>
+          <td>{{ row.material_name }}</td>
+          <td class="text-right"><strong>{{ row.total_out }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No outgoing stock recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Low Consumed Materials</div></div>
+    <table>
+      <thead><tr><th>Part Code</th><th>Material</th><th class="text-right">Total Used</th></tr></thead>
+      <tbody>
+        {% for row in low_consumed %}
+        <tr>
+          <td>{{ row.part_code }}</td>
+          <td>{{ row.material_name }}</td>
+          <td class="text-right">{{ row.total_out }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No outgoing stock recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Low Stock Alerts</div></div>
+    <table>
+      <thead><tr><th>Part Code</th><th>Material</th><th class="text-right">Current</th><th class="text-right">Min</th></tr></thead>
+      <tbody>
+        {% for row in low_stock %}
+        <tr>
+          <td>{{ row.part_code }}</td>
+          <td>{{ row.name }}</td>
+          <td class="text-right text-danger">{{ row.current_stock }}</td>
+          <td class="text-right">{{ row.minimum_stock }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">All items are above minimum stock.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Most Required (Shortage)</div></div>
+    <table>
+      <thead><tr><th>Part Code</th><th>Material</th><th class="text-right">Needed Qty</th></tr></thead>
+      <tbody>
+        {% for row in most_required %}
+        <tr>
+          <td>{{ row.part_code }}</td>
+          <td>{{ row.name }}</td>
+          <td class="text-right text-warn">{{ row.minimum_stock - row.current_stock }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No shortages right now.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Item + Stock In/Out -->
+<div class="two-col-equal">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Add Material to Stock Master</div></div>
+    <form method="post" action="{{ url_for('add_inventory') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="form-group">
+          <label>Part Code</label>
+          <input type="text" name="part_code" class="form-control" required placeholder="e.g. SP-106">
+        </div>
+        <div class="form-group">
+          <label>Material Name</label>
+          <input type="text" name="name" class="form-control" required placeholder="e.g. Bearing 6204">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control" required>
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rack Location</label>
+          <input type="text" name="rack_location" class="form-control" placeholder="e.g. Rack B-1">
+        </div>
+        <div class="form-group">
+          <label>Opening Stock</label>
+          <input type="number" name="current_stock" min="0" value="0" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Minimum Stock</label>
+          <input type="number" name="minimum_stock" min="0" value="5" class="form-control">
+        </div>
+      </div>
+      <div class="form-grid" style="grid-template-columns: 1fr 2fr;">
+        <div class="form-group">
+          <label>Unit</label>
+          <input type="text" name="unit" value="Nos" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Material Image (Optional)</label>
+          <input type="file" name="image" accept="image/*" class="form-control">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add to Stock Master</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Record Stock In / Out</div></div>
+    <form method="post" action="{{ url_for('add_stock_transaction') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label>Select Material</label>
+        <select name="inventory_id" class="form-control" required>
+          {% for item in items %}
+          <option value="{{ item.id }}">{{ item.part_code }} - {{ item.name }} (Stock: {{ item.current_stock }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="form-group">
+          <label>Type</label>
+          <select name="tx_type" class="form-control">
+            <option value="IN">Stock IN (Received)</option>
+            <option value="OUT">Stock OUT (Issued)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" name="qty" min="1" value="1" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Remarks</label>
+        <input type="text" name="remarks" class="form-control" placeholder="Line, shift, or invoice note">
+      </div>
+      <button type="submit" class="btn btn-primary">Save Transaction</button>
+    </form>
+  </div>
+</div>
+
+<!-- Stock Master Table with Delete Option -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Stock Master ({{ items|length }} Items)</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Part Code</th>
+          <th>Material Name</th>
+          <th>Category</th>
+          <th>Rack</th>
+          <th class="text-right">Current Stock</th>
+          <th class="text-right">Min Stock</th>
+          <th>Status</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.part_code }}</strong></td>
+          <td>
+            <button
+              type="button"
+              class="material-link"
+              onclick="openMaterialModal(this)"
+              data-id="{{ item.id }}"
+              data-code="{{ item.part_code }}"
+              data-name="{{ item.name }}"
+              data-category="{{ item.category }}"
+              data-rack="{{ item.rack_location }}"
+              data-stock="{{ item.current_stock }} {{ item.unit }}"
+              data-image="{% if item.image_filename %}{{ url_for('static', filename='uploads/' + item.image_filename) }}{% endif %}"
+              title="Click to view or upload material image"
+            >
+              {% if item.image_filename %}
+              <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.name }}" class="material-thumb">
+              {% else %}
+              <span class="material-thumb-empty">No img</span>
+              {% endif %}
+              <span>{{ item.name }}</span>
+            </button>
+          </td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.rack_location }}</td>
+          <td class="text-right">{{ item.current_stock }} {{ item.unit }}</td>
+          <td class="text-right">{{ item.minimum_stock }}</td>
+          <td class="{% if item.current_stock <= item.minimum_stock %}text-danger{% else %}text-ok{% endif %}">
+            {% if item.current_stock <= item.minimum_stock %}Low Stock{% else %}OK{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('delete_inventory', item_id=item.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-danger btn-small">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="muted">No stock items found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card">
+  <div class="card-header"><div class="card-title">Recent Stock Transactions</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Part Code</th>
+          <th>Material</th>
+          <th>Type</th>
+          <th class="text-right">Qty</th>
+          <th>Remarks</th>
+          <th>By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.created_at }}</td>
+          <td>{{ tx.part_code }}</td>
+          <td>{{ tx.material_name }}</td>
+          <td class="{% if tx.tx_type == 'IN' %}text-ok{% else %}text-warn{% endif %}">{{ tx.tx_type }}</td>
+          <td class="text-right">{{ tx.qty }}</td>
+          <td>{{ tx.remarks }}</td>
+          <td>{{ tx.actor_name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="muted">No transactions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Material Image Popup Modal -->
+<div id="materialImageModal" class="modal-overlay" onclick="if (event.target === this) closeMaterialModal();">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div id="modalMatName" class="modal-title">Material</div>
+        <div id="modalMatCode" class="muted"></div>
+      </div>
+      <button type="button" class="btn btn-small" onclick="closeMaterialModal()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img-wrap">
+        <img id="modalMatImg" src="" alt="Material image" style="display: none;">
+        <div id="modalNoImg" class="muted">No material image uploaded yet.</div>
+      </div>
+      <div class="modal-meta">
+        <div><span class="muted">Category:</span> <strong id="modalMatCat">-</strong></div>
+        <div><span class="muted">Stock:</span> <strong id="modalMatStock">-</strong></div>
+        <div><span class="muted">Rack:</span> <strong id="modalMatRack">-</strong></div>
+      </div>
+      <form id="modalUploadForm" method="post" action="" enctype="multipart/form-data" class="modal-upload-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="file" name="image" accept="image/*" required class="form-control">
+        <button type="submit" class="btn btn-primary btn-small">Upload / Replace Image</button>
+      </form>
+      <form id="modalRemoveForm" method="post" action="" style="display: none; margin-top: 8px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="remove">
+        <button type="submit" class="btn btn-danger btn-small">Remove Image</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openMaterialModal(btn) {
+  var id = btn.getAttribute('data-id');
+  var imgUrl = btn.getAttribute('data-image');
+  document.getElementById('modalMatName').textContent = btn.getAttribute('data-name') || 'Material';
+  document.getElementById('modalMatCode').textContent = 'Code: ' + (btn.getAttribute('data-code') || '-');
+  document.getElementById('modalMatCat').textContent = btn.getAttribute('data-category') || '-';
+  document.getElementById('modalMatStock').textContent = btn.getAttribute('data-stock') || '-';
+  document.getElementById('modalMatRack').textContent = btn.getAttribute('data-rack') || '-';
+
+  var img = document.getElementById('modalMatImg');
+  var noImg = document.getElementById('modalNoImg');
+  var removeForm = document.getElementById('modalRemoveForm');
+  var uploadForm = document.getElementById('modalUploadForm');
+  uploadForm.action = '/inventory/' + id + '/image';
+  removeForm.action = '/inventory/' + id + '/image';
+
+  if (imgUrl) {
+    img.src = imgUrl;
+    img.style.display = 'block';
+    noImg.style.display = 'none';
+    removeForm.style.display = 'block';
+  } else {
+    img.src = '';
+    img.style.display = 'none';
+    noImg.style.display = 'block';
+    removeForm.style.display = 'none';
+  }
+  document.getElementById('materialImageModal').classList.add('open');
+}
+function closeMaterialModal() {
+  document.getElementById('materialImageModal').classList.remove('open');
+}
+</script>
+{% endblock %}

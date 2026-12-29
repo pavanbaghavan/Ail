@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card page-header">
+  <div>
+    <h1>Department Overview</h1>
+    <p class="muted">Daily summary of equipment status, material requests, and store inventory.</p>
+  </div>
+  <div class="btn-row">
+    {% if can_access('requests') %}
+    <a href="{{ url_for('requests_page') }}" class="btn">Material Requests</a>
+    {% endif %}
+    {% if can_access('plant_master') %}
+    <a href="{{ url_for('plant_master') }}" class="btn">Plant Master</a>
+    {% endif %}
+    {% if can_access('inventory') %}
+    <a href="{{ url_for('inventory_page') }}" class="btn btn-primary">Store &amp; Inventory</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stats-grid">
+  <a href="{{ url_for('requests_page') }}" class="stat-box">
+    <div class="stat-label">Pending Approvals</div>
+    <div class="stat-value">{{ pending_total }}</div>
+    <div class="stat-sub">{{ critical_pending }} critical requests</div>
+  </a>
+
+  <a href="{{ url_for('inventory_page') }}" class="stat-box">
+    <div class="stat-label">Low-Stock Spares</div>
+    <div class="stat-value text-danger">{{ low_stock_count }}</div>
+    <div class="stat-sub">Below minimum stock level</div>
+  </a>
+
+  <a href="{{ url_for('plant_master') }}" class="stat-box">
+    <div class="stat-label">Operational Machines</div>
+    <div class="stat-value text-ok">{{ operational_count }} <span class="muted">/ {{ total_equipment }}</span></div>
+    <div class="stat-sub">Ready for production</div>
+  </a>
+
+  <a href="{{ url_for('inventory_page') }}" class="stat-box">
+    <div class="stat-label">Store Inventory Items</div>
+    <div class="stat-value">{{ inventory_count }}</div>
+    <div class="stat-sub">Total tracked parts</div>
+  </a>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Equipment Status</div>
+      {% if can_access('plant_master') %}
+      <a href="{{ url_for('plant_master') }}">View all ({{ total_equipment }})</a>
+      {% endif %}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Machine Name</th>
+            <th>Shed / Line</th>
+            <th>Category</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for eq in equipments %}
+          <tr>
+            <td><strong>{{ eq.name }}</strong></td>
+            <td>{{ eq.shed }} · {{ eq.line }}</td>
+            <td>{{ eq.category }}</td>
+            <td class="{% if eq.status == 'Operational' %}text-ok{% elif eq.status == 'Under Maintenance' %}text-danger{% elif eq.status == 'Calibration Due' %}text-warn{% endif %}">
+              {{ eq.status }}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="muted">No equipment records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Pending Requests</div>
+      <a href="{{ url_for('requests_page') }}">All</a>
+    </div>
+    {% for req in pending_requests %}
+    <div class="list-item">
+      <div class="list-row">
+        <strong>{{ req.req_code }}</strong>
+        <span class="{% if req.priority == 'Critical' %}text-danger{% else %}muted{% endif %}">{{ req.priority }}</span>
+      </div>
+      <div>{{ req.material_name }} ({{ req.requested_qty }} qty)</div>
+      <div class="muted">{{ req.requester_name }} · {{ req.production_line }}</div>
+      <div class="text-warn" style="font-size: 13px;">{{ req.status }}</div>
+    </div>
+    {% else %}
+    <p class="muted">No pending requests right now.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

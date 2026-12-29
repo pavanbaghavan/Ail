@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Add New Machine</div>
+  </div>
+  <form method="post" action="{{ url_for('add_equipment') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Machine Code</label>
+        <input type="text" name="machine_code" class="form-control" required placeholder="e.g. EQ-006">
+      </div>
+      <div class="form-group">
+        <label>Machine Name</label>
+        <input type="text" name="name" class="form-control" required placeholder="e.g. Wave Soldering Machine">
+      </div>
+      <div class="form-group">
+        <label>Shed</label>
+        <input type="text" name="shed" class="form-control" required placeholder="e.g. Shed 1">
+      </div>
+      <div class="form-group">
+        <label>Line</label>
+        <input type="text" name="line" class="form-control" required placeholder="e.g. Line 2">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" class="form-control" placeholder="e.g. SMT / Assembly">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" class="form-control">
+          {% for s in equipment_statuses %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Machine</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Machine List ({{ items|length }})</div>
+    <form method="get" action="{{ url_for('plant_master') }}" class="btn-row">
+      <input type="text" name="search" value="{{ search }}" class="form-control" style="width: 240px;" placeholder="Search code, name, shed, line...">
+      <button type="submit" class="btn">Search</button>
+      {% if search %}<a href="{{ url_for('plant_master') }}" class="btn">Clear</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Machine Name</th>
+          <th>Shed / Line</th>
+          <th>Status Update</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.machine_code }}</strong></td>
+          <td>
+            <div><strong>{{ item.name }}</strong></div>
+            <div class="muted">{{ item.category }}</div>
+          </td>
+          <td>{{ item.shed }} · {{ item.line }}</td>
+          <td>
+            <form method="post" action="{{ url_for('update_equipment', eq_id=item.id) }}" class="btn-row">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <select name="status" class="form-control" style="width: 170px;">
+                {% for s in equipment_statuses %}
+                <option value="{{ s }}" {% if item.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-small">Save</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('delete_equipment', eq_id=item.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-danger btn-small">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="muted">No machines found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

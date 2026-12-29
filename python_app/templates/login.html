@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In - {{ settings.site_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="logo-box logo-box-sm">
+        <img src="{{ url_for('static', filename='aditya_logo.png') }}" alt="Aditya Building the Future" class="logo-aditya-sm">
+        <span class="logo-divider-sm" aria-hidden="true"></span>
+        <img src="{{ url_for('static', filename='cpplus_logo.png') }}" alt="CP PLUS" class="logo-cpplus-sm">
+      </div>
+      <div class="topbar-title">{{ settings.site_title }}</div>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <div class="login-card">
+      <div class="logo-box logo-box-login">
+        <img src="{{ url_for('static', filename='aditya_logo.png') }}" alt="Aditya Building the Future" class="logo-aditya-login">
+        <span class="logo-divider-login" aria-hidden="true"></span>
+        <img src="{{ url_for('static', filename='cpplus_logo.png') }}" alt="CP PLUS" class="logo-cpplus-login">
+      </div>
+      <h1 style="text-align: center;">Sign In</h1>
+      <p class="muted" style="margin-bottom: 20px; text-align: center;">{{ settings.department_name }}</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-group">
+          <label for="identifier">Employee ID or Username</label>
+          <input id="identifier" name="identifier" type="text" class="form-control" required placeholder="e.g. EMP-001 or superadmin">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>{{ settings.footer_text }}</span>
+    <span>{{ settings.department_name }}</span>
+  </footer>
+</body>
+</html>
